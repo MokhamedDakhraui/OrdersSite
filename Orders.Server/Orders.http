@@ -1,0 +1,6 @@
+@OrdersServer_HostAddress = http://localhost:5136
+
+GET {{OrdersServer_HostAddress}}/order/
+Accept: application/json
+
+###

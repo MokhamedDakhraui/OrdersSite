@@ -31,7 +31,7 @@ public class FileCleanupService(
                 var fileRepository = scope.ServiceProvider.GetRequiredService<IFileMetadataRepository>();
 
                 var expiredFileIds = await fileRepository.GetFilesAsync(
-                    file => file.OrderId == null && file.CreatedAt < threshold,
+                    file => file.Orders.Count == 0 && file.CreatedAt < threshold,
                     file => file.Id,
                     stoppingToken);
 

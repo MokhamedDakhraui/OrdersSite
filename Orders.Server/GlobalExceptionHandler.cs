@@ -34,6 +34,12 @@ public class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger) : IE
                 problemDetails.Title = "Duplicate attached file names.";
                 problemDetails.Detail = duplicateException.Message;
                 break;
+
+            case OrderFilesNotFoundException orderFilesNotFoundException:
+                problemDetails.Status = StatusCodes.Status404NotFound;
+                problemDetails.Title = "One or more files are not found.";
+                problemDetails.Extensions.Add("missingFiles", orderFilesNotFoundException.MissingFileIds);
+                break;
         }
 
         httpContext.Response.StatusCode = problemDetails.Status.Value;

@@ -12,7 +12,7 @@ public class Order
 
     public JsonDocument Content { get; private set; }
 
-    public IReadOnlyCollection<OrderFile> Files => _files.AsReadOnly();
+    public virtual IReadOnlyCollection<OrderFile> Files => _files.AsReadOnly();
 
     /// <summary>
     /// EF Core ctor.
@@ -40,7 +40,7 @@ public class Order
 
     private void AttachFile(OrderFile file)
     {
-        file.AttachToOrder(Id);
+        file.AttachToOrder(this);
         _files.Add(file);
     }
 }

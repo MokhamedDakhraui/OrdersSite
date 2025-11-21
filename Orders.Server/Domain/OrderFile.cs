@@ -2,13 +2,15 @@
 
 public class OrderFile
 {
+    public readonly List<Order> _orders;
+
     public Guid Id { get; private set; }
 
     public string Name { get; private set; }
 
     public DateTime CreatedAt { get; private set; }
 
-    public Guid? OrderId { get; private set; }
+    public virtual IReadOnlyCollection<Order> Orders => _orders.AsReadOnly();
 
     /// <summary>
     /// EF Core ctor.
@@ -16,9 +18,10 @@ public class OrderFile
     private OrderFile()
     {
         Name = string.Empty;
+        _orders = [];
     }
 
-    public OrderFile(Guid id, string name, DateTime createdAt, Guid? orderId = null)
+    public OrderFile(Guid id, string name, DateTime createdAt, IReadOnlyCollection<Order>? orders = null)
     {
         if (string.IsNullOrWhiteSpace(name))
         {
@@ -28,22 +31,11 @@ public class OrderFile
         Id = id;
         Name = name;
         CreatedAt = createdAt;
-        OrderId = orderId;
+        _orders = orders?.ToList() ?? [];
     }
 
-    internal void AttachToOrder(Guid orderId)
+    internal void AttachToOrder(Order order)
     {
-        if (OrderId != null && OrderId != orderId)
-        {
-            throw new InvalidOperationException(
-                $"File has already been attached to different order ({OrderId} cannot be overwritten with {orderId}).");
-        }
-
-        OrderId = orderId;
-    }
-
-    internal void DetachFromOrder()
-    {
-        OrderId = null;
+        _orders.Add(order);
     }
 }

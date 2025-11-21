@@ -38,7 +38,7 @@ public class FileService(
     {
         var foundFiles = await fileRepository.GetFilesAsync(
             file => file.Id == fileId,
-            file => new OrderFileMetadata(file.Id, file.Name, file.CreatedAt, file.OrderId),
+            file => new OrderFileMetadata(file.Id, file.Name, file.CreatedAt),
             token);
 
         return GetSingleOrDefault(foundFiles, fileId);

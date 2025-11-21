@@ -8,7 +8,7 @@ namespace Orders.Server.Controllers;
 public class FileController(IFileService fileService) : Controller
 {
     [HttpGet("{fileId:guid}")]
-    public async Task<IActionResult> Get(Guid fileId, CancellationToken token)
+    public async Task<ActionResult<OrderFileMetadata>> Get(Guid fileId, CancellationToken token)
     {
         var fileMetadata = await fileService.GetFileMetadataAsync(fileId, token);
 

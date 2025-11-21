@@ -20,5 +20,10 @@ public class OrderFileEntityTypeConfiguration : IEntityTypeConfiguration<OrderFi
             .Property(file => file.Name)
             .HasMaxLength(256)
             .IsRequired();
+
+        var ordersMetadata = builder.Navigation(order => order.Orders).Metadata;
+
+        ordersMetadata.SetField("_orders");
+        ordersMetadata.SetPropertyAccessMode(PropertyAccessMode.Field);
     }
 }

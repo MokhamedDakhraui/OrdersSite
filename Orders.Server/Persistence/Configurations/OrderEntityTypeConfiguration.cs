@@ -28,12 +28,12 @@ public class OrderEntityTypeConfiguration : IEntityTypeConfiguration<Order>
 
         builder
             .HasMany(nameof(Order.Files))
-            .WithOne()
-            .HasForeignKey(nameof(OrderFile.OrderId))
-            .OnDelete(DeleteBehavior.Cascade);
+            .WithMany(nameof(OrderFile.Orders))
+            .UsingEntity("OrderToFile");
 
-        builder.Navigation(order => order.Files).Metadata.SetField("_files");
+        var filesMetadata = builder.Navigation(order => order.Files).Metadata;
 
-        builder.Metadata.SetPropertyAccessMode(PropertyAccessMode.Field);
+        filesMetadata.SetField("_files");
+        filesMetadata.SetPropertyAccessMode(PropertyAccessMode.Field);
     }
 }

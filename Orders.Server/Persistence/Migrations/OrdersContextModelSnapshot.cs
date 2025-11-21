@@ -17,6 +17,21 @@ namespace Orders.Server.Persistence.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "9.0.0");
 
+            modelBuilder.Entity("OrderToFile", b =>
+                {
+                    b.Property<Guid>("FilesId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("OrdersId")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("FilesId", "OrdersId");
+
+                    b.HasIndex("OrdersId");
+
+                    b.ToTable("OrderToFile");
+                });
+
             modelBuilder.Entity("Orders.Server.Domain.Order", b =>
                 {
                     b.Property<Guid>("Id")
@@ -51,27 +66,24 @@ namespace Orders.Server.Persistence.Migrations
                         .HasMaxLength(256)
                         .HasColumnType("TEXT");
 
-                    b.Property<Guid?>("OrderId")
-                        .HasColumnType("TEXT");
-
                     b.HasKey("Id");
-
-                    b.HasIndex("OrderId");
 
                     b.ToTable("Files", (string)null);
                 });
 
-            modelBuilder.Entity("Orders.Server.Domain.OrderFile", b =>
+            modelBuilder.Entity("OrderToFile", b =>
                 {
-                    b.HasOne("Orders.Server.Domain.Order", null)
-                        .WithMany("Files")
-                        .HasForeignKey("OrderId")
-                        .OnDelete(DeleteBehavior.Cascade);
-                });
+                    b.HasOne("Orders.Server.Domain.OrderFile", null)
+                        .WithMany()
+                        .HasForeignKey("FilesId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
-            modelBuilder.Entity("Orders.Server.Domain.Order", b =>
-                {
-                    b.Navigation("Files");
+                    b.HasOne("Orders.Server.Domain.Order", null)
+                        .WithMany()
+                        .HasForeignKey("OrdersId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 #pragma warning restore 612, 618
         }

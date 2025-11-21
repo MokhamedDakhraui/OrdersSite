@@ -39,6 +39,6 @@ public class OrderController(IOrdersService ordersService) : ControllerBase
     {
         Guid orderId = await ordersService.CreateOrderAsync(request, token);
 
-        return CreatedAtAction(nameof(Get), new { orderId });
+        return CreatedAtAction(nameof(Get), new { orderId }, new { Id = orderId });
     }
 }

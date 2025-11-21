@@ -1,3 +1,10 @@
-﻿namespace Orders.Server.Infrastructure.Services.Orders;
+﻿using System.Text.Json;
 
-public record CreateOrderRequest(string Content, IReadOnlyCollection<Guid> Files);
+namespace Orders.Server.Infrastructure.Services.Orders;
+
+public class CreateOrderRequest
+{
+    public required JsonDocument Content { get; set; }
+
+    public required IReadOnlyCollection<Guid> Files { get; set; }
+}

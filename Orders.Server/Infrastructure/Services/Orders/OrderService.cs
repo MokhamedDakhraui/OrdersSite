@@ -1,6 +1,5 @@
 ﻿using Orders.Server.Domain;
 using Orders.Server.Infrastructure.Services.Files;
-using System.Text.Json;
 
 namespace Orders.Server.Infrastructure.Services.Orders;
 
@@ -11,7 +10,6 @@ public class OrdersService(
 {
     public async Task<Guid> CreateOrderAsync(CreateOrderRequest request, CancellationToken token = default)
     {
-        var jsonContent = JsonDocument.Parse(request.Content);
         var fileIds = new HashSet<Guid>(request.Files);
 
         IReadOnlyCollection<OrderFile> files = await fileRepository.GetFilesAsync(
@@ -19,7 +17,7 @@ public class OrdersService(
             file => file,
             token);
 
-        var order = new Order(Guid.NewGuid(), DateTime.UtcNow, jsonContent, files);
+        var order = new Order(Guid.NewGuid(), DateTime.UtcNow, request.Content, files);
 
         ordersRepository.Add(order);
 

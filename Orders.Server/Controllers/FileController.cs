@@ -51,6 +51,6 @@ public class FileController(IFileService fileService) : Controller
 
         Guid fileId = await fileService.CreateDetachedFileAsync(request, token);
 
-        return CreatedAtAction(nameof(Get), new { fileId }, null);
+        return CreatedAtAction(nameof(Get), new { fileId }, new { Id = fileId });
     }
 }

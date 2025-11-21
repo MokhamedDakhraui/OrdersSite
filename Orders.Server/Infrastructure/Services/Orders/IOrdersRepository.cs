@@ -15,11 +15,12 @@ public interface IOrdersRepository
 
     Task<Order?> GetAsync(Guid id, CancellationToken token = default);
 
-    Task<PagedResult<TResult>> ListAsync<TResult>(
-        Expression<Func<Order, object>> orderBy,
+    Task<PagedResult<TResult>> ListAsync<TOrderProperty, TResult>(
+        Expression<Func<Order, TOrderProperty>> orderBy,
         OrderSorting orderDirection,
         Expression<Func<Order, TResult>> selector,
-        Range? range = null,
+        int offset = 0,
+        int? limit = null,
         CancellationToken token = default);
 
     Task SaveChangesAsync(CancellationToken token = default);

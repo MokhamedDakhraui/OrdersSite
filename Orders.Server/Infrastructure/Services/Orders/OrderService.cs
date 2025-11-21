@@ -36,7 +36,8 @@ public class OrdersService(
             order => order.CreatedAt,
             OrderSorting.Descending,
             order => new OrderSummaryDto(order.Id, order.CreatedAt),
-            new Range(offset, request.PageSize + offset),
+            offset,
+            request.PageSize,
             token);
     }
 

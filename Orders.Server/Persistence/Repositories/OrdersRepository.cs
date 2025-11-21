@@ -1,7 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Orders.Server.Domain;
 using Orders.Server.Infrastructure.Services.Orders;
-using System.Linq;
 using System.Linq.Expressions;
 
 namespace Orders.Server.Persistence.Repositories;
@@ -23,13 +22,16 @@ public class OrdersRepository(OrdersContext context) : IOrdersRepository
             .SingleOrDefaultAsync(order => order.Id == id, token);
     }
 
-    public async Task<PagedResult<TResult>> ListAsync<TResult>(
-        Expression<Func<Order, object>> orderBy,
+    public async Task<PagedResult<TResult>> ListAsync<TOrderProperty, TResult>(
+        Expression<Func<Order, TOrderProperty>> orderBy,
         OrderSorting orderDirection,
         Expression<Func<Order, TResult>> selector,
-        Range? range = null,
+        int offset = 0,
+        int? limit = null,
         CancellationToken token = default)
     {
+        ArgumentOutOfRangeException.ThrowIfNegative(offset);
+
         var orders = context.Orders.AsNoTracking();
 
         int totalCount = await orders.CountAsync(token);
@@ -38,9 +40,14 @@ public class OrdersRepository(OrdersContext context) : IOrdersRepository
             ? orders.OrderBy(orderBy)
             : orders.OrderByDescending(orderBy);
 
-        if (range.HasValue)
+        if (offset > 0)
         {
-            sortedOrders = sortedOrders.Take(range.Value);
+            sortedOrders = sortedOrders.Skip(offset);
+        }
+
+        if (limit.HasValue)
+        {
+            sortedOrders = sortedOrders.Take(limit.Value);
         }
 
         TResult[] resultOrders = await sortedOrders
@@ -48,7 +55,7 @@ public class OrdersRepository(OrdersContext context) : IOrdersRepository
             .ToArrayAsync(token);
 
         return new PagedResult<TResult>(
-            range?.Start.Value ?? 0,
+            offset,
             totalCount,
             resultOrders);
     }

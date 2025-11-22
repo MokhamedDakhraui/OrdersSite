@@ -7,13 +7,13 @@ public class FileService(
     IFileStorage fileStorage,
     IFileMetadataRepository fileRepository) : IFileService
 {
-    public async Task<Guid> CreateDetachedFileAsync(CreateFileRequest request, CancellationToken token = default)
+    public async Task<Guid> CreateDetachedFileAsync(CreateFileCommand command, CancellationToken token = default)
     {
-        Guid fileId = await fileStorage.CreateAsync(request.Stream, token);
+        Guid fileId = await fileStorage.CreateAsync(command.Stream, token);
 
         try
         {
-            OrderFile file = fileRepository.CreateDetached(fileId, request.FileName);
+            OrderFile file = fileRepository.CreateDetached(fileId, command.FileName);
 
             await fileRepository.SaveChangesAsync(token);
 

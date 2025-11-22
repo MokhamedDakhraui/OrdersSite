@@ -2,7 +2,7 @@
 
 public interface IFileService
 {
-    Task<Guid> CreateDetachedFileAsync(CreateFileRequest request, CancellationToken token = default);
+    Task<Guid> CreateDetachedFileAsync(CreateFileCommand command, CancellationToken token = default);
 
     Task<OrderFileMetadata?> GetFileMetadataAsync(Guid fileId, CancellationToken token = default);
     

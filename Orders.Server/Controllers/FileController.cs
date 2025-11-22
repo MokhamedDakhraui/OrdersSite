@@ -38,18 +38,13 @@ public class FileController(IFileService fileService) : Controller
     }
 
     [HttpPost]
-    public async Task<ActionResult<Guid>> Add(CancellationToken token)
+    public async Task<ActionResult<Guid>> Add(UploadFileRequestModel request, CancellationToken token)
     {
-        if (Request.Form.Files.Count != 1)
-        {
-            return BadRequest();
-        }
+        IFormFile file = request.Files[0];
+        using Stream fileStream = file.OpenReadStream();
+        var createFileRequest = new CreateFileCommand(file.FileName, fileStream);
 
-        IFormFile formFile = Request.Form.Files[0];
-        using Stream fileStream = formFile.OpenReadStream();
-        var request = new CreateFileRequest(formFile.FileName, fileStream);
-
-        Guid fileId = await fileService.CreateDetachedFileAsync(request, token);
+        Guid fileId = await fileService.CreateDetachedFileAsync(createFileRequest, token);
 
         return CreatedAtAction(nameof(Get), new { fileId }, new { Id = fileId });
     }

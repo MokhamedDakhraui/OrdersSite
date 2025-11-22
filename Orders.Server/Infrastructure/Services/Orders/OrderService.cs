@@ -9,9 +9,9 @@ public class OrdersService(
     IOrdersRepository ordersRepository,
     IFileMetadataRepository fileRepository) : IOrdersService
 {
-    public async Task<Guid> CreateOrderAsync(CreateOrderRequest request, CancellationToken token = default)
+    public async Task<Guid> CreateOrderAsync(CreateOrderCommand command, CancellationToken token = default)
     {
-        var fileIds = new HashSet<Guid>(request.Files);
+        var fileIds = new HashSet<Guid>(command.Files);
 
         IReadOnlyCollection<OrderFile> files = await fileRepository.GetFilesAsync(
             file => fileIds.Contains(file.Id),
@@ -24,7 +24,7 @@ public class OrdersService(
             throw new OrderFilesNotFoundException(missingFileIds);
         }
 
-        var order = new Order(Guid.NewGuid(), DateTime.UtcNow, request.Content, files);
+        var order = new Order(Guid.NewGuid(), DateTime.UtcNow, command.Content, files);
 
         ordersRepository.Add(order);
 
@@ -35,22 +35,22 @@ public class OrdersService(
         return order.Id;
     }
 
-    public Task<PagedResult<OrderSummaryDto>> ListOrdersAsync(OrdersListRequest request, CancellationToken token = default)
+    public Task<PagedResult<OrderSummaryDto>> ListOrdersAsync(OrdersListCommand command, CancellationToken token = default)
     {
-        int offset = (request.Page - 1) * request.PageSize;
+        int offset = (command.Page - 1) * command.PageSize;
 
         return ordersRepository.ListAsync(
             order => order.CreatedAt,
             OrderSorting.Descending,
             order => new OrderSummaryDto(order.Id, order.CreatedAt),
             offset,
-            request.PageSize,
+            command.PageSize,
             token);
     }
 
-    public async Task<OrderDetailsResult?> GetOrderDetailsAsync(OrderDetailsRequest request, CancellationToken token = default)
+    public async Task<OrderDetailsResult?> GetOrderDetailsAsync(OrderDetailsCommand command, CancellationToken token = default)
     {
-        Order? order = await ordersRepository.GetAsync(request.Id, token);
+        Order? order = await ordersRepository.GetAsync(command.Id, token);
         if (order == null)
         {
             return null;

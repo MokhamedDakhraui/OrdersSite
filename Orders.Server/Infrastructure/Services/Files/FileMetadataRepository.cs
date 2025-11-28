@@ -7,9 +7,9 @@ namespace Orders.Server.Infrastructure.Services.Files;
 
 public class FileMetadataRepository(OrdersContext context) : IFileMetadataRepository
 {
-    public OrderFile CreateDetached(Guid guid, string fileName)
+    public OrderFile CreateDetached(Guid guid, string fileName, string contentType)
     {
-        var file = new OrderFile(guid, fileName, DateTime.UtcNow);
+        var file = new OrderFile(guid, fileName, contentType, DateTime.UtcNow);
 
         context.Add(file);
 

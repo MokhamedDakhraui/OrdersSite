@@ -1,4 +1,6 @@
-﻿namespace Orders.Server.Domain;
+﻿using System.Net.Mime;
+
+namespace Orders.Server.Domain;
 
 public class OrderFile
 {
@@ -7,6 +9,8 @@ public class OrderFile
     public Guid Id { get; private set; }
 
     public string Name { get; private set; }
+
+    public string ContentType { get; private set; }
 
     public DateTime CreatedAt { get; private set; }
 
@@ -18,18 +22,25 @@ public class OrderFile
     private OrderFile()
     {
         Name = string.Empty;
+        ContentType = string.Empty;
         _orders = [];
     }
 
-    public OrderFile(Guid id, string name, DateTime createdAt, IReadOnlyCollection<Order>? orders = null)
+    public OrderFile(Guid id, string name, string contentType, DateTime createdAt, IReadOnlyCollection<Order>? orders = null)
     {
         if (string.IsNullOrWhiteSpace(name))
         {
             throw new ArgumentNullException(nameof(name));
         }
 
+        if (string.IsNullOrWhiteSpace(contentType))
+        {
+            throw new ArgumentNullException(nameof(contentType));
+        }
+
         Id = id;
         Name = name;
+        ContentType = contentType;
         CreatedAt = createdAt;
         _orders = orders?.ToList() ?? [];
     }

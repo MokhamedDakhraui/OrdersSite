@@ -2,6 +2,8 @@
 
 namespace Orders.Server.Infrastructure.Services.Files;
 
+internal record DownloadFileInfo(string FileName, string ContentType);
+
 public class FileService(
     ILogger<FileService> logger,
     IFileStorage fileStorage,
@@ -13,7 +15,7 @@ public class FileService(
 
         try
         {
-            OrderFile file = fileRepository.CreateDetached(fileId, command.FileName);
+            OrderFile file = fileRepository.CreateDetached(fileId, command.FileName, command.ContentType);
 
             await fileRepository.SaveChangesAsync(token);
 
@@ -44,22 +46,21 @@ public class FileService(
         return GetSingleOrDefault(foundFiles, fileId);
     }
 
-    public async Task<(string FileName, Stream Stream)?> OpenReadStreamAsync(Guid fileId, CancellationToken token = default)
+    public async Task<DownloadFileResult?> OpenReadStreamAsync(Guid fileId, CancellationToken token = default)
     {
-        IReadOnlyCollection<string> fileNames = await fileRepository.GetFilesAsync(
+        var fileInfos = await fileRepository.GetFilesAsync(
             file => file.Id == fileId,
-            file => file.Name,
+            file => new DownloadFileInfo(file.Name, file.ContentType),
             token);
 
-        string? fileName = GetSingleOrDefault(fileNames, fileId);
-        if (fileName == null)
+        if (GetSingleOrDefault(fileInfos, fileId) is not DownloadFileInfo fileInfo)
         {
             return null;
         }
 
         Stream fileStream = await fileStorage.GetAsync(fileId, token);
 
-        return (fileName, fileStream);
+        return new (fileInfo.FileName, fileInfo.ContentType, fileStream);
     }
 
     private static T? GetSingleOrDefault<T>(IReadOnlyCollection<T> files, Guid fileId)

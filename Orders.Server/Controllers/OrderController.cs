@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Orders.Server.Controllers.Dto;
 using Orders.Server.Infrastructure.Services.Orders;
 
 namespace Orders.Server.Controllers;
@@ -8,6 +9,7 @@ namespace Orders.Server.Controllers;
 public class OrderController(IOrdersService ordersService) : ControllerBase
 {
     [HttpGet("{orderId:guid}")]
+    [ResponseCache(Duration = 10 * 60 * 60, Location = ResponseCacheLocation.Any)]
     public async Task<ActionResult<OrderDetailsResult>> Get(Guid orderId, CancellationToken token)
     {
         var request = new OrderDetailsCommand(orderId);
@@ -23,7 +25,7 @@ public class OrderController(IOrdersService ordersService) : ControllerBase
 
     [HttpGet]
     public async Task<ActionResult<PagedResult<OrderSummaryDto>>> List(
-        PagedListRequestModel request,
+        PagedListRequest request,
         CancellationToken token = default)
     {
         var listRequest = new OrdersListCommand(request.Page, request.PageSize);
@@ -33,7 +35,7 @@ public class OrderController(IOrdersService ordersService) : ControllerBase
     }
 
     [HttpPost]
-    public async Task<ActionResult> Create([FromBody] CreateOrderRequestModel request, CancellationToken token)
+    public async Task<ActionResult> Create([FromBody] CreateOrderRequest request, CancellationToken token)
     {
         var createOrderCommand = new CreateOrderCommand(request.Content, request.Files);
         Guid orderId = await ordersService.CreateOrderAsync(createOrderCommand, token);

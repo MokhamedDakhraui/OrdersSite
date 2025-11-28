@@ -42,7 +42,7 @@ public class OrdersService(
         return ordersRepository.ListAsync(
             order => order.CreatedAt,
             OrderSorting.Descending,
-            order => new OrderSummaryDto(order.Id, order.CreatedAt),
+            order => new OrderSummaryDto(order.Id, order.Content, order.CreatedAt),
             offset,
             command.PageSize,
             token);
@@ -59,6 +59,7 @@ public class OrdersService(
         return new OrderDetailsResult(
             order.Id,
             order.Content,
-            order.Files.ToDictionary(file => file.Id, file => file.Name));
+            order.Files.ToDictionary(file => file.Id, file => file.Name),
+            order.CreatedAt);
     }
 }

@@ -1,9 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
 using System.ComponentModel.DataAnnotations;
 
-namespace Orders.Server.Controllers;
+namespace Orders.Server.Controllers.Dto;
 
-public class PagedListRequestModel
+public class PagedListRequest
 {
     [FromQuery]
     [Range(1, int.MaxValue)]

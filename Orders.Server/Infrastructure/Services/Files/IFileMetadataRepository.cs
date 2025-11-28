@@ -5,7 +5,7 @@ namespace Orders.Server.Infrastructure.Services.Files;
 
 public interface IFileMetadataRepository
 {
-    OrderFile CreateDetached(Guid guid, string fileName);
+    OrderFile CreateDetached(Guid guid, string fileName, string contentType);
     void Delete(OrderFile file);
 
     Task<int> DeleteFilesAsync(

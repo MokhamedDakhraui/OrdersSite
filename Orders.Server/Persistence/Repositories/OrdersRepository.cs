@@ -54,10 +54,7 @@ public class OrdersRepository(OrdersContext context) : IOrdersRepository
             .Select(selector)
             .ToArrayAsync(token);
 
-        return new PagedResult<TResult>(
-            offset,
-            totalCount,
-            resultOrders);
+        return new PagedResult<TResult>(totalCount, resultOrders);
     }
 
     public Task SaveChangesAsync(CancellationToken token = default)

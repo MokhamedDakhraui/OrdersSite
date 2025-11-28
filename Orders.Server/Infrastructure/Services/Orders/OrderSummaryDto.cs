@@ -2,4 +2,4 @@
 
 namespace Orders.Server.Infrastructure.Services.Orders;
 
-public record OrderSummaryDto(Guid Id, DateTime CreatedAt);
+public record OrderSummaryDto(Guid Id, JsonDocument Content, DateTime CreatedAt);

@@ -18,6 +18,8 @@ builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddRouting(options => options.LowercaseUrls = true);
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
+builder.Services.AddCors();
+builder.Services.AddResponseCaching();
 
 builder.Services.AddOrderDbContext(builder.Configuration);
 builder.Services.AddOrderFileStorage(IsolatedStorageFile.GetUserStoreForAssembly());
@@ -25,11 +27,18 @@ builder.Services.AddOrderServices();
 
 var app = builder.Build();
 
+app.UseResponseCaching();
 app.UseDefaultFiles();
 app.MapStaticAssets();
 
 if (app.Environment.IsDevelopment())
 {
+    // TODO: Move cors settings to appsettings.
+    app.UseCors(config => config
+        .SetIsOriginAllowed((uri) =>
+            new Uri(uri, UriKind.Absolute).Host.Equals("localhost", StringComparison.OrdinalIgnoreCase))
+        .AllowAnyHeader()
+        .AllowAnyMethod());
     app.MapOpenApi();
 
     using var scope = app.Services.CreateScope();

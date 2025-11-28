@@ -6,5 +6,5 @@ public interface IFileService
 
     Task<OrderFileMetadata?> GetFileMetadataAsync(Guid fileId, CancellationToken token = default);
     
-    Task<(string FileName, Stream Stream)?> OpenReadStreamAsync(Guid fileId, CancellationToken token = default);
+    Task<DownloadFileResult?> OpenReadStreamAsync(Guid fileId, CancellationToken token = default);
 }

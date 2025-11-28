@@ -1,8 +1,8 @@
 using System.Text.Json;
 
-namespace Orders.Server.Controllers;
+namespace Orders.Server.Controllers.Dto;
 
-public class CreateOrderRequestModel
+public class CreateOrderRequest
 {
     public required JsonDocument Content { get; set; }
 

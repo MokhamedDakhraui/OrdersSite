@@ -15,7 +15,6 @@ public static class ServiceCollectionExtensions
         services.AddSingleton(storage);
         services.AddScoped<IFileStorage, LocalFileStorage>();
         services.AddScoped<IFileMetadataRepository, FileMetadataRepository>();
-        services.AddScoped<IFileService, FileService>();
 
         services.AddOptions<FileCleanupConfiguration>()
             .BindConfiguration("FileCleanup")

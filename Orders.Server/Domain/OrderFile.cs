@@ -1,6 +1,4 @@
-﻿using System.Net.Mime;
-
-namespace Orders.Server.Domain;
+﻿namespace Orders.Server.Domain;
 
 public class OrderFile
 {

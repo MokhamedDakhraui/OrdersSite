@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Orders.Server;
+using Orders.Server.Application.Features;
 using Orders.Server.Infrastructure.Services.Files;
 using Orders.Server.Infrastructure.Services.Orders;
 using Orders.Server.Persistence;
@@ -22,8 +23,11 @@ builder.Services.AddCors();
 builder.Services.AddResponseCaching();
 
 builder.Services.AddOrderDbContext(builder.Configuration);
+
 builder.Services.AddOrderFileStorage(IsolatedStorageFile.GetUserStoreForAssembly());
 builder.Services.AddOrderServices();
+
+builder.Services.AddCqrsHandlers();
 
 var app = builder.Build();
 

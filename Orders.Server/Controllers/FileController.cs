@@ -1,20 +1,22 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using MimeDetective;
-using MimeDetective.Engine;
+using Orders.Server.Application.Cqrs.Dispatcher;
+using Orders.Server.Application.Features.Files.Commands.UploadFile;
+using Orders.Server.Application.Features.Files.Queries.DownloadFile;
+using Orders.Server.Application.Features.Files.Queries.GetFileMetadata;
 using Orders.Server.Controllers.Dto;
-using Orders.Server.Infrastructure.Services.Files;
 
 namespace Orders.Server.Controllers;
 
 [ApiController]
 [Route("file")]
-public class FileController(IFileService fileService) : Controller
+public class FileController(IDispatcher dispatcher) : Controller
 {
     [HttpGet("{fileId:guid}")]
     [ResponseCache(Duration = 30 * 60 * 60, Location = ResponseCacheLocation.Any)]
     public async Task<ActionResult<OrderFileMetadata>> Get(Guid fileId, CancellationToken token)
     {
-        var fileMetadata = await fileService.GetFileMetadataAsync(fileId, token);
+        var query = new GetFileMetadataQuery(fileId);
+        var fileMetadata = await dispatcher.QueryAsync(query, token);
 
         if (fileMetadata == null)
         {
@@ -28,7 +30,8 @@ public class FileController(IFileService fileService) : Controller
     [ResponseCache(Duration = 30 * 60 * 60, Location = ResponseCacheLocation.Any)]
     public async Task<IActionResult> Download(Guid fileId, CancellationToken token)
     {
-        var file = await fileService.OpenReadStreamAsync(fileId, token);
+        var query = new DownloadFileQuery(fileId);
+        var file = await dispatcher.QueryAsync(query, token);
 
         if (file == null)
         {
@@ -48,9 +51,9 @@ public class FileController(IFileService fileService) : Controller
         IFormFile file = request.Files[0];
         using Stream fileStream = file.OpenReadStream();
 
-        var createFileRequest = new CreateFileCommand(file.FileName, file.ContentType, fileStream);
+        var uploadFileCommand = new UploadFileCommand(file.FileName, file.ContentType, fileStream);
 
-        Guid fileId = await fileService.CreateDetachedFileAsync(createFileRequest, token);
+        Guid fileId = await dispatcher.SendAsync(uploadFileCommand, token);
 
         return CreatedAtAction(nameof(Get), new { fileId }, new { Id = fileId });
     }

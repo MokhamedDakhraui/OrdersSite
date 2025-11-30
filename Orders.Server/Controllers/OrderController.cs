@@ -1,19 +1,23 @@
 using Microsoft.AspNetCore.Mvc;
+using Orders.Server.Application.Cqrs.Dispatcher;
+using Orders.Server.Application.Features.Orders.Commands.CreateOrder;
+using Orders.Server.Application.Features.Orders.Queries.GetOrderDetails;
+using Orders.Server.Application.Features.Orders.Queries.ListOrders;
 using Orders.Server.Controllers.Dto;
-using Orders.Server.Infrastructure.Services.Orders;
+using Orders.Server.Domain;
 
 namespace Orders.Server.Controllers;
 
 [ApiController]
 [Route("order")]
-public class OrderController(IOrdersService ordersService) : ControllerBase
+public class OrderController(IDispatcher dispatcher) : ControllerBase
 {
     [HttpGet("{orderId:guid}")]
     [ResponseCache(Duration = 10 * 60 * 60, Location = ResponseCacheLocation.Any)]
-    public async Task<ActionResult<OrderDetailsResult>> Get(Guid orderId, CancellationToken token)
+    public async Task<ActionResult<GetOrderDetailsResult>> Get(Guid orderId, CancellationToken token)
     {
-        var request = new OrderDetailsCommand(orderId);
-        OrderDetailsResult? result = await ordersService.GetOrderDetailsAsync(request, token);
+        var request = new GetOrderDetailsQuery(orderId);
+        GetOrderDetailsResult? result = await dispatcher.QueryAsync(request, token);
 
         if (result == null)
         {
@@ -28,8 +32,8 @@ public class OrderController(IOrdersService ordersService) : ControllerBase
         PagedListRequest request,
         CancellationToken token = default)
     {
-        var listRequest = new OrdersListCommand(request.Page, request.PageSize);
-        PagedResult<OrderSummaryDto> orders = await ordersService.ListOrdersAsync(listRequest, token);
+        var listRequest = new ListOrdersQuery(request.Page, request.PageSize);
+        PagedResult<OrderSummaryDto> orders = await dispatcher.QueryAsync(listRequest, token);
 
         return Ok(orders);
     }
@@ -38,7 +42,7 @@ public class OrderController(IOrdersService ordersService) : ControllerBase
     public async Task<ActionResult> Create([FromBody] CreateOrderRequest request, CancellationToken token)
     {
         var createOrderCommand = new CreateOrderCommand(request.Content, request.Files);
-        Guid orderId = await ordersService.CreateOrderAsync(createOrderCommand, token);
+        Guid orderId = await dispatcher.SendAsync(createOrderCommand, token);
 
         return CreatedAtAction(nameof(Get), new { orderId }, new { Id = orderId });
     }

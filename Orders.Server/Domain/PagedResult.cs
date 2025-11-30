@@ -1,4 +1,4 @@
-﻿namespace Orders.Server.Infrastructure.Services.Orders;
+﻿namespace Orders.Server.Domain;
 
 public record PagedResult<T>(
     int Total,
